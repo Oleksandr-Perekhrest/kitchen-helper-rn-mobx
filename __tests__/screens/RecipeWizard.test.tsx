@@ -15,6 +15,8 @@ describe("RecipeWizard", () => {
 
         // Basics: type title then advance
         const titleInput = await screen.findByLabelText("Title");
+        // TextField exposes its label exactly once — hidden text label is excluded from a11y tree
+        expect(screen.getAllByLabelText("Title")).toHaveLength(1);
         await user.type(titleInput, "Pasta Night");
         await user.press(screen.getByRole("button", { name: "Next" }));
 
@@ -46,6 +48,9 @@ describe("RecipeWizard", () => {
         expect(
             await screen.findByRole("heading", { name: "Pasta Night" }),
         ).toBeOnTheScreen();
+
+        // Each ingredient row is one grouped element labelled "amount name"
+        expect(screen.getByLabelText("200 g Flour")).toBeOnTheScreen();
 
         await act(async () => {});
     });

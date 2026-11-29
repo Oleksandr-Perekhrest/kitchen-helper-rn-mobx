@@ -5,7 +5,7 @@ name: Browse - open recipe, favorite survives restart
     clearState: true
 - tapOn: "Greek Salad.*"
 - assertVisible: "Ingredients"
-- assertVisible: "Cucumber"
+- assertVisible: ".*Cucumber.*"
 - assertVisible: "Start cooking"
 - tapOn: "Add to favorites"
 - launchApp

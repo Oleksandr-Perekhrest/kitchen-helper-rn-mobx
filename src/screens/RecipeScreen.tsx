@@ -81,7 +81,6 @@ export const RecipeScreen = observer(function RecipeScreenComponent({
                                 ? t("recipe.removeFavorite")
                                 : t("recipe.addFavorite")
                         }
-                        aria-selected={recipe.favorite}
                         onPress={() => recipes.toggleFavorite(recipe.id)}
                         style={styles.ghostButton}
                     >
@@ -96,8 +95,7 @@ export const RecipeScreen = observer(function RecipeScreenComponent({
                                 recipe.favorite ? colors.primary : "transparent"
                             }
                             strokeWidth={2}
-                            accessible={false}
-                            importantForAccessibility="no-hide-descendants"
+                            aria-hidden={true}
                         />
                     </Pressable>
                     <IconButton
@@ -244,7 +242,15 @@ export const RecipeScreen = observer(function RecipeScreenComponent({
                         );
                         return (
                             <View key={ingredient.id}>
-                                <View style={styles.ingredientRow}>
+                                <View
+                                    style={styles.ingredientRow}
+                                    accessible={true}
+                                    aria-label={
+                                        amountText !== ""
+                                            ? `${amountText} ${ingredient.name}`
+                                            : ingredient.name
+                                    }
+                                >
                                     <View style={styles.ingredientLeft}>
                                         <View
                                             style={[

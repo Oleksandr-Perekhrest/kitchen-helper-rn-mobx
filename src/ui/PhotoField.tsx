@@ -48,7 +48,9 @@ export function PhotoField({
 
     return (
         <View style={styles.container}>
-            <Text variant="label">{label}</Text>
+            <Text variant="label" aria-hidden={true}>
+                {label}
+            </Text>
             <View
                 style={[
                     styles.preview,

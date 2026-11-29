@@ -138,7 +138,7 @@ export function BasicsStep() {
                     const errorMsg = fieldState.error?.message;
                     return (
                         <View>
-                            <Text variant="label">
+                            <Text variant="label" aria-hidden={true}>
                                 {t("recipeForm.fields.tags")}
                             </Text>
                             <View

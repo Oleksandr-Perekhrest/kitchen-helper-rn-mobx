@@ -53,7 +53,11 @@ export function TextField({
 
     return (
         <View style={[styles.container, style]}>
-            {label !== undefined && <Text variant="label">{label}</Text>}
+            {label !== undefined && (
+                <Text variant="label" aria-hidden={true}>
+                    {label}
+                </Text>
+            )}
             <View
                 style={[
                     styles.fieldRow,

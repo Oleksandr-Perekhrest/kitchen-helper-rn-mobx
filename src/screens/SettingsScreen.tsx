@@ -53,7 +53,9 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
         >
             <Text variant="headline">{t("settings.title")}</Text>
             <View style={styles.section}>
-                <Text variant="label">{t("settings.theme.label")}</Text>
+                <Text variant="label" aria-hidden={true}>
+                    {t("settings.theme.label")}
+                </Text>
                 <SegmentedControl
                     options={themeOptions}
                     value={settings.themePreference}
@@ -62,7 +64,9 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
                 />
             </View>
             <View style={styles.section}>
-                <Text variant="label">{t("settings.language.label")}</Text>
+                <Text variant="label" aria-hidden={true}>
+                    {t("settings.language.label")}
+                </Text>
                 <SegmentedControl
                     options={languageOptions}
                     value={settings.language}
@@ -72,13 +76,16 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
             </View>
             <View style={styles.section}>
                 <View style={styles.voiceRow}>
-                    <Text variant="label">{t("settings.voice.label")}</Text>
+                    <Text variant="label" aria-hidden={true}>
+                        {t("settings.voice.label")}
+                    </Text>
                     <Switch
                         value={settings.voiceEnabled}
                         onValueChange={(value) =>
                             settings.setVoiceEnabled(value)
                         }
                         accessibilityLabel={t("settings.voice.label")}
+                        accessibilityHint={t("settings.voice.description")}
                     />
                 </View>
                 <Text variant="caption" tone="textMuted">
@@ -87,7 +94,7 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
             </View>
             <View style={styles.section}>
                 <View style={styles.voiceRow}>
-                    <Text variant="label">
+                    <Text variant="label" aria-hidden={true}>
                         {t("settings.timerSound.label")}
                     </Text>
                     <Switch
@@ -96,6 +103,7 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
                             settings.setTimerSoundEnabled(value)
                         }
                         accessibilityLabel={t("settings.timerSound.label")}
+                        accessibilityHint={t("settings.timerSound.description")}
                     />
                 </View>
                 <Text variant="caption" tone="textMuted">
