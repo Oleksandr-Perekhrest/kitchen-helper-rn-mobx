@@ -127,7 +127,7 @@ jobs:
           disable-animations: true
           script: |
             adb install apk/app-release.apk
-            maestro test --format junit --output maestro-report.xml --debug-output maestro-debug e2e/
+            maestro test --format junit --output maestro-report.xml --debug-output maestro-debug --flatten-debug-output --test-output-dir maestro-out e2e/
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
@@ -135,6 +135,6 @@ jobs:
           path: |
             maestro-report.xml
             maestro-debug/
-            ~/.maestro/tests/
+            maestro-out/
           retention-days: 14
           if-no-files-found: ignore
