@@ -88,6 +88,7 @@ name: Create recipe - 4-step wizard creates recipe in list
     element:
       text: "E2E Tomato Soup.*"
     direction: DOWN
+    centerElement: true
 - tapOn: "E2E Tomato Soup.*"
 - assertVisible: "Tomatoes"
 - assertVisible: "Garlic"
