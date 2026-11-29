@@ -6,8 +6,9 @@ name: Scale servings - amounts are not rounded
 - tapOn: "Greek Salad.*"
 - assertVisible: "2 servings"
 - assertVisible: "0.5 pcs"
+# Android merges label and value ("Servings, 2 servings"); iOS keeps them apart
 - tapOn:
-    text: "Servings"
+    text: "Servings.*"
     point: "90%,50%"
 - assertVisible: "3 servings"
 - assertVisible: "1.5 pcs"
