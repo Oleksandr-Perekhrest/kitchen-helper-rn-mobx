@@ -123,6 +123,7 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           disable-animations: true
           script: |
             adb install apk/app-release.apk
@@ -134,5 +135,6 @@ jobs:
           path: |
             maestro-report.xml
             maestro-debug/
+            ~/.maestro/tests/
           retention-days: 14
           if-no-files-found: ignore
