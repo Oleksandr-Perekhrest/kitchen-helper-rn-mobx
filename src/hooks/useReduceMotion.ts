@@ -7,7 +7,7 @@ import { AccessibilityInfo } from "react-native";
  * Updates reactively when the user toggles the setting at runtime.
  */
 export function useReduceMotion(): boolean {
-    const [reduceMotion, setReduceMotion] = useState(false);
+    const [reduceMotion, setReduceMotion] = useState(true);
 
     useEffect(() => {
         let mounted = true;

@@ -7,7 +7,7 @@ import { AccessibilityInfo } from "react-native";
  * Updates reactively when the user toggles the setting at runtime.
  */
 export function useScreenReaderEnabled(): boolean {
-    const [enabled, setEnabled] = useState(false);
+    const [enabled, setEnabled] = useState(true);
 
     useEffect(() => {
         let mounted = true;

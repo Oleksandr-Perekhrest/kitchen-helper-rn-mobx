@@ -3,7 +3,6 @@ import type { Ref, ElementRef } from "react";
 import type { TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 import { X, ChevronDown } from "lucide-react-native";
-import { View, Pressable, StyleSheet } from "react-native";
 import { useRef, useMemo, useState, useEffect } from "react";
 import {
     Controller,
@@ -11,6 +10,14 @@ import {
     useFieldArray,
     useFormContext,
 } from "react-hook-form";
+import {
+    View,
+    Keyboard,
+    Platform,
+    Pressable,
+    StyleSheet,
+    InputAccessoryView,
+} from "react-native";
 
 // local dependencies
 import { useTheme } from "../../theme";
@@ -34,6 +41,8 @@ import {
 } from "../../ui";
 
 type TextInputRef = Ref<ElementRef<typeof TextInput>>;
+
+const INGREDIENTS_KBD_ID = "ingredients-kbd";
 
 export function IngredientsStep() {
     const { t } = useTranslation();
@@ -215,6 +224,9 @@ export function IngredientsStep() {
                                                     }
                                                     onBlur={amountField.onBlur}
                                                     keyboardType="decimal-pad"
+                                                    inputAccessoryViewID={
+                                                        INGREDIENTS_KBD_ID
+                                                    }
                                                     placeholder={t(
                                                         "recipeForm.ingredients.amountPlaceholder",
                                                     )}
@@ -345,6 +357,30 @@ export function IngredientsStep() {
                 </Pressable>
             </View>
 
+            {/* iOS Done toolbar shared by all amount fields */}
+            {Platform.OS === "ios" && (
+                <InputAccessoryView nativeID={INGREDIENTS_KBD_ID}>
+                    <View
+                        style={[
+                            styles.accessoryBar,
+                            {
+                                backgroundColor: colors.surface,
+                                borderTopColor: colors.border,
+                            },
+                        ]}
+                    >
+                        <Pressable
+                            onPress={() => Keyboard.dismiss()}
+                            style={styles.accessoryDone}
+                        >
+                            <Text variant="label" tone="primary">
+                                {t("cookingMode.done")}
+                            </Text>
+                        </Pressable>
+                    </View>
+                </InputAccessoryView>
+            )}
+
             {/* Unit selection sheet */}
             <OptionSheet
                 visible={openSheetIndex !== null}
@@ -439,5 +475,16 @@ const styles = StyleSheet.create({
         borderStyle: "dashed",
         alignItems: "center",
         justifyContent: "center",
+    },
+    accessoryBar: {
+        flexDirection: "row",
+        justifyContent: "flex-end",
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderTopWidth: StyleSheet.hairlineWidth,
+    },
+    accessoryDone: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
     },
 });
