@@ -34,7 +34,7 @@ export function TimerBadge({
                 role="button"
                 aria-label={accessibilityLabel}
                 onPress={onPress}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                hitSlop={{ top: 8, bottom: 8, left: 16, right: 16 }}
                 style={[styles.badge, { borderColor: timerColor }]}
             >
                 <Icon icon={TIMER_ICONS[kind]} size={14} color={timerColor} />

@@ -52,6 +52,7 @@ export function Switch({
             aria-disabled={disabled}
             aria-label={accessibilityLabel}
             accessibilityHint={accessibilityHint}
+            hitSlop={{ top: 6, bottom: 6 }}
             style={[
                 styles.track,
                 {

@@ -200,6 +200,7 @@ export function StepCard({
                                     "recipeForm.stepsEditor.unlinkA11y",
                                     { name: ingredient.name },
                                 )}
+                                hitSlop={12}
                                 onPress={() => {
                                     const currentStep = getValues(
                                         `steps.${index}`,
