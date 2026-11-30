@@ -82,6 +82,65 @@ You've successfully run and modified your React Native App. :partying_face:
 - If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
 - If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
 
+# Testing
+
+## Unit and integration
+
+```sh
+pnpm test
+```
+
+Jest + React Native Testing Library. Tests live in `__tests__/`.
+
+## E2E — Maestro
+
+Five Maestro flows live in `e2e/`:
+
+- **smoke.yaml** — recipe list is visible and shows demo data on a clean launch
+- **browse-recipe.yaml** — open a recipe, add to favorites, verify the favorite survives a restart
+- **cooking-mode.yaml** — step timer starts counting, progress survives an app restart
+- **create-recipe.yaml** — 4-step wizard creates a recipe that persists and shows in the list
+- **scale-servings.yaml** — serving stepper scales ingredient amounts without rounding
+
+### Running locally on iOS
+
+Flows are written in English, so run them on a dedicated English-language simulator. Create one:
+
+```sh
+# List available runtimes — note the identifier for your iOS version
+xcrun simctl list runtimes
+
+# Create the simulator (replace the runtime identifier with one from the list above)
+UDID=$(xcrun simctl create "Cookalong E2E" "iPhone 16" "com.apple.CoreSimulator.SimRuntime.iOS-18-5")
+
+# Boot, set English locale, and reboot so the locale takes effect
+xcrun simctl boot "$UDID"
+xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array en-US
+xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string en_US
+xcrun simctl shutdown "$UDID"
+xcrun simctl boot "$UDID"
+```
+
+Install a **release** build (the debug LogBox banner can cover buttons):
+
+```sh
+pnpm ios --mode Release --udid "$UDID"
+```
+
+Run all flows:
+
+```sh
+maestro --device "$UDID" test e2e/
+```
+
+### CI — E2E Android
+
+The **E2E Android** job runs after the Android build on an API 35 emulator (Pixel 6 profile). The Pixel Launcher is disabled at the start of the run to prevent its ANR dialog from covering the app. It is a required check. On failure, the artifact `e2e-results-cookalong-release-<short-sha>` is uploaded with screenshots, view hierarchies, and Maestro debug logs.
+
+## Accessibility
+
+Accessibility is covered at several levels: React Native ARIA props (`role`, `aria-label`, announcement hooks) are applied throughout the app and verified in Storybook's Accessibility panel (0 violations per story). The contrast test in `__tests__/theme/contrast.test.ts` asserts WCAG AA ratios (≥ 4.5 : 1 for text, ≥ 3 : 1 for borders) across light and dark design tokens. All interactive elements meet the 44 × 44 pt minimum touch target.
+
 # Troubleshooting
 
 If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
