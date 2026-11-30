@@ -124,10 +124,12 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          cores: 4
+          cores: 3
+          ram-size: 4096M
           disable-animations: true
           script: |
-            adb shell settings put global hide_error_dialogs 1
+            adb shell pm list packages | grep -i launcher || true
+            adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher
             adb install apk/app-release.apk
             maestro test --format junit --output maestro-report.xml --debug-output maestro-debug --flatten-debug-output --test-output-dir maestro-out e2e/
       - uses: actions/upload-artifact@v7.0.2
