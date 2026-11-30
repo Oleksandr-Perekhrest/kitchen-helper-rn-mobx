@@ -1,6 +1,14 @@
 // outsource dependencies
 import type { TFunction } from "i18next";
-import { it, expect, describe, afterEach, beforeEach } from "@jest/globals";
+import { AppState, AccessibilityInfo } from "react-native";
+import {
+    it,
+    jest,
+    expect,
+    describe,
+    afterEach,
+    beforeEach,
+} from "@jest/globals";
 
 // local dependencies
 import type { Recipe } from "../../src/domain/recipe";
@@ -997,5 +1005,209 @@ describe("startTimerNotificationsSync: dispose", () => {
         await flushPromises();
 
         expect(calls).toHaveLength(0);
+    });
+});
+
+describe("startTimerNotificationsSync: foreground announcement", () => {
+    beforeEach(() => {
+        jest.useFakeTimers();
+        jest.spyOn(
+            AccessibilityInfo,
+            "announceForAccessibility",
+        ).mockImplementation(() => {});
+        // Clear accumulated call history — the RN preset exposes
+        // announceForAccessibility as an existing jest.fn(), so
+        // jest.restoreAllMocks() alone does not reset it.
+        jest.clearAllMocks();
+        Object.defineProperty(AppState, "currentState", {
+            configurable: true,
+            get: () => "active",
+        });
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+        jest.restoreAllMocks();
+    });
+
+    it("announces when a done timer newly appears in the done set while in foreground", () => {
+        jest.setSystemTime(1_000_000);
+        const timers = new TimersStore(() => Date.now());
+        timers.start({ kind: "boil", minutes: 5 }); // endsAt = 1_300_000
+        const { notifier } = makeFakeNotifier();
+
+        const dispose = startTimerNotificationsSync({
+            timers,
+            recipes: new RecipesStore(),
+            settings: new SettingsStore(),
+            notifier,
+            t,
+            now: () => Date.now(),
+        });
+
+        jest.advanceTimersByTime(300_001);
+
+        expect(
+            AccessibilityInfo.announceForAccessibility,
+        ).toHaveBeenCalledTimes(1);
+        expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
+            t("notifications.timerDone", { kind: t("timerKinds.boil") }),
+        );
+
+        dispose();
+    });
+
+    it("does not announce the same timer a second time", () => {
+        // After the timeout fires and boil is announced, a subsequent mutation
+        // reschedules it with delay=0; the announcedEndsAt guard prevents a
+        // second announcement.
+        jest.setSystemTime(1_000_000);
+        const timers = new TimersStore(() => Date.now());
+        timers.start({ kind: "boil", minutes: 5 }); // endsAt = 1_300_000
+        const { notifier } = makeFakeNotifier();
+
+        const dispose = startTimerNotificationsSync({
+            timers,
+            recipes: new RecipesStore(),
+            settings: new SettingsStore(),
+            notifier,
+            t,
+            now: () => Date.now(),
+        });
+
+        jest.advanceTimersByTime(300_001); // boil timeout fires → announced once
+
+        // Mutation triggers reaction; boil is still in list with same endsAt,
+        // so a new timeout with delay=0 is scheduled.
+        timers.start({ kind: "fry", minutes: 1 });
+        jest.advanceTimersByTime(1); // fire the delay=0 boil timeout — deduplicated
+
+        expect(
+            AccessibilityInfo.announceForAccessibility,
+        ).toHaveBeenCalledTimes(1);
+
+        dispose();
+    });
+
+    it("does not announce when AppState is not active", () => {
+        Object.defineProperty(AppState, "currentState", {
+            configurable: true,
+            get: () => "background",
+        });
+
+        jest.setSystemTime(1_000_000);
+        const timers = new TimersStore(() => Date.now());
+        timers.start({ kind: "boil", minutes: 5 }); // endsAt = 1_300_000
+        const { notifier } = makeFakeNotifier();
+
+        const dispose = startTimerNotificationsSync({
+            timers,
+            recipes: new RecipesStore(),
+            settings: new SettingsStore(),
+            notifier,
+            t,
+            now: () => Date.now(),
+        });
+
+        // Timeout fires but AppState check blocks the announcement.
+        jest.advanceTimersByTime(300_001);
+
+        expect(
+            AccessibilityInfo.announceForAccessibility,
+        ).not.toHaveBeenCalled();
+
+        dispose();
+    });
+
+    it("does not announce for a paused or deleted timer", () => {
+        jest.setSystemTime(1_000_000);
+        const timers = new TimersStore(() => Date.now());
+        const idPaused = timers.start({ kind: "boil", minutes: 5 });
+        const idDeleted = timers.start({ kind: "fry", minutes: 5 });
+        const { notifier } = makeFakeNotifier();
+
+        const dispose = startTimerNotificationsSync({
+            timers,
+            recipes: new RecipesStore(),
+            settings: new SettingsStore(),
+            notifier,
+            t,
+            now: () => Date.now(),
+        });
+
+        // Pausing sets endsAt to null → removed from running list → timeout cleared.
+        // Deleting removes from list → timeout cleared.
+        timers.pause(idPaused);
+        timers.remove(idDeleted);
+
+        jest.advanceTimersByTime(300_001); // no pending announce timeouts remain
+
+        expect(
+            AccessibilityInfo.announceForAccessibility,
+        ).not.toHaveBeenCalled();
+
+        dispose();
+    });
+
+    it("timer finishing and a concurrent mutation produce exactly one announcement", () => {
+        // The timeout fires once per (id, endsAt) pair. A mutation that
+        // triggers the reaction after the timeout has already fired reschedules
+        // the timer with delay=0, but announcedEndsAt deduplication prevents a
+        // second announcement.
+        jest.setSystemTime(1_000_000);
+        const timers = new TimersStore(() => Date.now());
+        timers.start({ kind: "boil", minutes: 5 }); // endsAt = 1_300_000
+        const { notifier } = makeFakeNotifier();
+
+        const dispose = startTimerNotificationsSync({
+            timers,
+            recipes: new RecipesStore(),
+            settings: new SettingsStore(),
+            notifier,
+            t,
+            now: () => Date.now(),
+        });
+
+        jest.advanceTimersByTime(300_001); // boil fires → announced
+        timers.start({ kind: "fry", minutes: 1 }); // reaction fires, boil rescheduled delay=0
+        jest.advanceTimersByTime(1); // boil delay=0 fires → deduplicated
+
+        expect(
+            AccessibilityInfo.announceForAccessibility,
+        ).toHaveBeenCalledTimes(1);
+
+        dispose();
+    });
+
+    it("announces when only time advances past endsAt — no store mutation at all", () => {
+        // Demonstrates the bug in the old reaction-based approach: the reaction
+        // expression checked timer.endsAt <= now(), but now() is not observable,
+        // so MobX never re-ran the expression when only wall-clock time passed.
+        // The per-timer setTimeout fix fires regardless of store mutations.
+        jest.setSystemTime(1_000_000);
+        const timers = new TimersStore(() => Date.now());
+        timers.start({ kind: "boil", minutes: 5 }); // endsAt = 1_300_000
+        const { notifier } = makeFakeNotifier();
+
+        const dispose = startTimerNotificationsSync({
+            timers,
+            recipes: new RecipesStore(),
+            settings: new SettingsStore(),
+            notifier,
+            t,
+            now: () => Date.now(),
+        });
+
+        // Advance the clock past endsAt with zero store mutations.
+        jest.advanceTimersByTime(300_001);
+
+        expect(
+            AccessibilityInfo.announceForAccessibility,
+        ).toHaveBeenCalledTimes(1);
+        expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
+            t("notifications.timerDone", { kind: t("timerKinds.boil") }),
+        );
+
+        dispose();
     });
 });

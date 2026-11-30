@@ -48,6 +48,8 @@ export function OptionSheet({
                 <Pressable
                     onPress={() => {}}
                     accessible={false}
+                    aria-modal={true}
+                    onAccessibilityEscape={onClose}
                     style={[
                         styles.sheet,
                         {

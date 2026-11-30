@@ -1,6 +1,7 @@
 // outsource dependencies
 import type { TFunction } from "i18next";
 import { reaction, compareStructural } from "mobx";
+import { AppState, AccessibilityInfo } from "react-native";
 
 // local dependencies
 import type { TimersStore } from "./TimersStore";
@@ -269,6 +270,58 @@ export function startTimerNotificationsSync(options: Options): () => void {
         },
     );
 
+    const announcedEndsAt = new Map<string, number>();
+    const announceTimeouts = new Map<
+        string,
+        { handle: ReturnType<typeof setTimeout>; endsAt: number }
+    >();
+
+    // Track the set of running timers (endsAt !== null). The expression has
+    // no time filter — now() is not observable, so the reaction expression
+    // must not call it. Instead, the effect schedules a per-timer setTimeout
+    // that fires when wall-clock time reaches endsAt.
+    const disposeAnnounce = reaction(
+        () => {
+            const running: Array<{ id: string; endsAt: number }> = [];
+            for (const timer of timers.list) {
+                if (timer.endsAt !== null) {
+                    running.push({ id: timer.id, endsAt: timer.endsAt });
+                }
+            }
+            return running;
+        },
+        (running) => {
+            const runningSet = new Set(running.map((r) => r.id));
+            for (const [id, entry] of announceTimeouts) {
+                if (!runningSet.has(id)) {
+                    clearTimeout(entry.handle);
+                    announceTimeouts.delete(id);
+                }
+            }
+            for (const { id, endsAt } of running) {
+                const existing = announceTimeouts.get(id);
+                if (existing !== undefined && existing.endsAt === endsAt)
+                    continue;
+                if (existing !== undefined) clearTimeout(existing.handle);
+                const delay = Math.max(0, endsAt - now());
+                const handle = setTimeout(() => {
+                    announceTimeouts.delete(id);
+                    if (AppState.currentState !== "active") return;
+                    const timer = timers.get(id);
+                    if (timer === undefined || timer.endsAt !== endsAt) return;
+                    if (announcedEndsAt.get(id) === endsAt) return;
+                    announcedEndsAt.set(id, endsAt);
+                    const { kindLabel } = buildContent(timer);
+                    AccessibilityInfo.announceForAccessibility(
+                        t("notifications.timerDone", { kind: kindLabel }),
+                    );
+                }, delay);
+                announceTimeouts.set(id, { handle, endsAt });
+            }
+        },
+        { equals: compareStructural, fireImmediately: true },
+    );
+
     const disposeWatched = reaction(
         () => timers.watchedTimerId,
         (nextId, prevId) => {
@@ -296,5 +349,10 @@ export function startTimerNotificationsSync(options: Options): () => void {
         disposeSummary();
         disposeSound();
         disposeWatched();
+        disposeAnnounce();
+        for (const { handle } of announceTimeouts.values()) {
+            clearTimeout(handle);
+        }
+        announceTimeouts.clear();
     };
 }
