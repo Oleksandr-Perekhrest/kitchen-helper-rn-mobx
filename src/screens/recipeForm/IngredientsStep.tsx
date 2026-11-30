@@ -17,6 +17,7 @@ import { useTheme } from "../../theme";
 import { tUnit } from "../../i18n/tUnit";
 import { UNITS } from "../../domain/recipe";
 import type { Unit } from "../../domain/recipe";
+import { useAnnounceError } from "../../hooks/useAnnounceError";
 import type { RecipeFormValues } from "../../domain/recipeForm";
 import {
     isFormErrorKey,
@@ -104,6 +105,8 @@ export function IngredientsStep() {
         rawListError !== undefined && isFormErrorKey(rawListError)
             ? t(rawListError)
             : undefined;
+
+    useAnnounceError(listError);
 
     return (
         <View style={styles.container}>

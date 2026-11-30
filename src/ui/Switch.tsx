@@ -18,6 +18,8 @@ export type SwitchProps = {
     onValueChange: (next: boolean) => void;
     /** Required accessibility label for screen readers. */
     accessibilityLabel: string;
+    /** Optional hint read after the label; use for descriptions below the switch. */
+    accessibilityHint?: string;
     /** Whether the switch is disabled. */
     disabled?: boolean;
 };
@@ -26,6 +28,7 @@ export function Switch({
     value,
     onValueChange,
     accessibilityLabel,
+    accessibilityHint,
     disabled = false,
 }: SwitchProps) {
     const { colors } = useTheme();
@@ -48,6 +51,7 @@ export function Switch({
             aria-checked={value}
             aria-disabled={disabled}
             aria-label={accessibilityLabel}
+            accessibilityHint={accessibilityHint}
             style={[
                 styles.track,
                 {

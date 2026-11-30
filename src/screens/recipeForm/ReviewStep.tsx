@@ -156,7 +156,15 @@ export function ReviewStep({ onGoToStep }: Props) {
                 }
                 return (
                     <View key={ingredient.id}>
-                        <View style={styles.ingredientRow}>
+                        <View
+                            style={styles.ingredientRow}
+                            accessible={true}
+                            aria-label={
+                                amountText !== ""
+                                    ? `${amountText} ${ingredient.name}`
+                                    : ingredient.name
+                            }
+                        >
                             <View style={styles.ingredientLeft}>
                                 <View
                                     style={[

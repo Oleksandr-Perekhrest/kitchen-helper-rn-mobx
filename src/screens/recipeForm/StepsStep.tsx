@@ -18,6 +18,7 @@ import { useTheme } from "../../theme";
 import type { TimerKind } from "../../theme";
 import { ProductCloud } from "./ProductCloud";
 import { useStepsEditor } from "./StepsEditorContext";
+import { useAnnounceError } from "../../hooks/useAnnounceError";
 import type { RecipeFormValues } from "../../domain/recipeForm";
 import { emptyStep, isFormErrorKey } from "../../domain/recipeForm";
 
@@ -78,6 +79,8 @@ export function StepsStep({ cloudRef, onCloudLayout }: Props) {
         rawListError !== undefined && isFormErrorKey(rawListError)
             ? t(rawListError)
             : undefined;
+
+    useAnnounceError(listError);
 
     const ingredientMap = new Map(
         getValues("ingredients").map((i) => [i.id, i]),

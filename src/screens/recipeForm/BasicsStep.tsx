@@ -2,7 +2,12 @@
 import { useTranslation } from "react-i18next";
 import type { Ref, ReactNode, ElementRef } from "react";
 import { View, Linking, TextInput, StyleSheet } from "react-native";
-import { Controller, useController, useFormContext } from "react-hook-form";
+import {
+    Controller,
+    useFormState,
+    useController,
+    useFormContext,
+} from "react-hook-form";
 
 // local dependencies
 import { TAGS } from "../../domain/recipe";
@@ -11,6 +16,7 @@ import { photoFileUri } from "../../storage/photos";
 import { isFormErrorKey } from "../../domain/recipeForm";
 import type { PhotoPickerNotice } from "./usePhotoPicker";
 import type { RecipeFormValues } from "../../domain/recipeForm";
+import { useAnnounceError } from "../../hooks/useAnnounceError";
 import { Chip, Text, Banner, Button, TextField, PhotoField } from "../../ui";
 
 type TextInputRef = Ref<ElementRef<typeof TextInput>>;
@@ -80,6 +86,13 @@ function PhotoFieldController() {
 export function BasicsStep() {
     const { t } = useTranslation();
     const { control } = useFormContext<RecipeFormValues>();
+    const { errors } = useFormState<RecipeFormValues>({ control });
+    const rawTagsError = errors.tags?.message;
+    const tagsError =
+        rawTagsError !== undefined && isFormErrorKey(rawTagsError)
+            ? t(rawTagsError)
+            : undefined;
+    useAnnounceError(tagsError);
 
     return (
         <View style={styles.container}>
@@ -138,7 +151,7 @@ export function BasicsStep() {
                     const errorMsg = fieldState.error?.message;
                     return (
                         <View>
-                            <Text variant="label">
+                            <Text variant="label" aria-hidden={true}>
                                 {t("recipeForm.fields.tags")}
                             </Text>
                             <View

@@ -11,11 +11,7 @@ name: Create recipe - 4-step wizard creates recipe in list
 
 # Basics: wait for the form then enter recipe title
 - assertVisible: "Basics"
-# "Title" appears three times in the iOS accessibility tree:
-#   index 0 & 1 → the visible Text label; index 2 → the TextInput with aria-label="Title"
-- tapOn:
-    text: "Title"
-    index: 1
+- tapOn: "Title"
 - inputText: "E2E Tomato Soup"
 - hideKeyboard
 - scrollUntilVisible:
@@ -40,9 +36,9 @@ name: Create recipe - 4-step wizard creates recipe in list
 # decimal-pad has no Done key so hideKeyboard fails; tap the static header text
 # instead — a non-interactive node dismisses the keyboard via keyboardShouldPersistTaps
 - tapOn: "Ingredients for"
-# Change unit from g to pcs
+# Change unit from g to pcs (unit sheet shows singular "pc" because it uses count=1)
 - tapOn: "Unit, row 2: g"
-- tapOn: "pcs"
+- tapOn: "pc"
 - scrollUntilVisible:
     element:
       text: "Next"
@@ -66,10 +62,10 @@ name: Create recipe - 4-step wizard creates recipe in list
     direction: DOWN
 - tapOn: "Continue anyway"
 
-# Review: assert title and both ingredients are visible
+# Review: assert title and both ingredients are visible (rows are grouped elements)
 - assertVisible: "E2E Tomato Soup"
-- assertVisible: "Tomatoes"
-- assertVisible: "Garlic"
+- assertVisible: ".*Tomatoes.*"
+- assertVisible: ".*Garlic.*"
 - scrollUntilVisible:
     element:
       text: "Save recipe"
@@ -90,7 +86,7 @@ name: Create recipe - 4-step wizard creates recipe in list
     direction: DOWN
     centerElement: true
 - tapOn: "E2E Tomato Soup.*"
-- assertVisible: "Tomatoes"
-- assertVisible: "Garlic"
-- assertVisible: "500 g"
-- assertVisible: "2 pcs"
+- assertVisible: ".*Tomatoes.*"
+- assertVisible: ".*Garlic.*"
+- assertVisible: ".*500 g.*"
+- assertVisible: ".*2 pcs.*"

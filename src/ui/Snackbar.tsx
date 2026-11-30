@@ -20,10 +20,7 @@ export function Snackbar({ message, actionLabel, onAction }: SnackbarProps) {
     const showAction = actionLabel !== undefined && onAction !== undefined;
 
     return (
-        <View
-            role="alert"
-            style={[styles.container, { backgroundColor: colors.text }]}
-        >
+        <View style={[styles.container, { backgroundColor: colors.text }]}>
             <Text
                 variant="body"
                 style={[styles.message, { color: colors.background }]}

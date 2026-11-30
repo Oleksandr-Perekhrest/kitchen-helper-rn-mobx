@@ -1,8 +1,13 @@
 // outsource dependencies
-import { it, expect, describe } from "@jest/globals";
+import i18next from "i18next";
+import type { TFunction } from "i18next";
+import { it, expect, describe, beforeAll } from "@jest/globals";
 
 // local dependencies
+import en from "../../src/i18n/locales/en.json";
+import uk from "../../src/i18n/locales/uk.json";
 import type { Ingredient } from "../../src/domain/recipe";
+import { formatIngredientAmount } from "../../src/i18n/formatIngredientAmount";
 import {
     scaleQuantity,
     formatQuantity,
@@ -128,5 +133,86 @@ describe("formatQuantity", () => {
     it("integers are formatted without decimal digits", () => {
         expect(formatQuantity(2, "en")).toBe("2");
         expect(formatQuantity(10, "en")).toBe("10");
+    });
+});
+
+// ─── pcs plural ──────────────────────────────────────────────────────────────
+
+describe('formatIngredientAmount — "pcs" plural (en)', () => {
+    let t: TFunction;
+
+    beforeAll(async () => {
+        const instance = i18next.createInstance();
+        await instance.init({
+            lng: "en",
+            resources: { en: { translation: en } },
+            interpolation: { escapeValue: false },
+        });
+        t = instance.t.bind(instance) as unknown as TFunction;
+    });
+
+    it('1 pcs → "1 pc"', () => {
+        const ingredient: Ingredient = {
+            id: "test-id",
+            name: "Egg",
+            amount: 1,
+            unit: "pcs",
+        };
+        expect(formatIngredientAmount(t, "en", ingredient)).toBe("1 pc");
+    });
+
+    it('2 pcs → "2 pcs"', () => {
+        const ingredient: Ingredient = {
+            id: "test-id",
+            name: "Egg",
+            amount: 2,
+            unit: "pcs",
+        };
+        expect(formatIngredientAmount(t, "en", ingredient)).toBe("2 pcs");
+    });
+});
+
+// ─── pcs plural (uk) ─────────────────────────────────────────────────────────
+
+describe('formatIngredientAmount — "pcs" plural (uk)', () => {
+    let t: TFunction;
+
+    beforeAll(async () => {
+        const instance = i18next.createInstance();
+        await instance.init({
+            lng: "uk",
+            fallbackLng: "en",
+            resources: { en: { translation: en }, uk: { translation: uk } },
+            interpolation: { escapeValue: false },
+        });
+        t = instance.t.bind(instance) as unknown as TFunction;
+    });
+
+    function pcsIngredient(amount: number): Ingredient {
+        return { id: "test-id", name: "Яйце", amount, unit: "pcs" };
+    }
+
+    it('1 pcs → "1 шт." (one category)', () => {
+        expect(formatIngredientAmount(t, "uk", pcsIngredient(1))).toBe("1 шт.");
+    });
+
+    it('2 pcs → "2 шт." (few category)', () => {
+        expect(formatIngredientAmount(t, "uk", pcsIngredient(2))).toBe("2 шт.");
+    });
+
+    it('5 pcs → "5 шт." (many category)', () => {
+        expect(formatIngredientAmount(t, "uk", pcsIngredient(5))).toBe("5 шт.");
+    });
+
+    it('21 pcs → "21 шт." (one category — ends in 1 not 11)', () => {
+        expect(formatIngredientAmount(t, "uk", pcsIngredient(21))).toBe(
+            "21 шт.",
+        );
+    });
+
+    it('1.5 pcs → "1,5 шт." (other category — fraction)', () => {
+        expect(formatIngredientAmount(t, "uk", pcsIngredient(1.5))).toBe(
+            "1,5 шт.",
+        );
     });
 });

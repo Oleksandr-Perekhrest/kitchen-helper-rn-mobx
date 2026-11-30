@@ -149,6 +149,7 @@ export function TopSheet({
                 </View>
             </View>
             <Animated.View
+                aria-hidden={!open}
                 style={[
                     styles.contentWrapper,
                     {

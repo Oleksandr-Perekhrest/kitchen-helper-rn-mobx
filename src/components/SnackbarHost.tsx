@@ -29,12 +29,15 @@ export const SnackbarHost = observer(function SnackbarHostComponent() {
     const current = snackbar.current;
     const currentId = current?.id;
     const currentMessage = current?.message;
+    const currentActionLabel = current?.actionLabel;
 
     useEffect(() => {
-        if (currentId === undefined) return;
-        if (currentMessage !== undefined) {
-            AccessibilityInfo.announceForAccessibility(currentMessage);
-        }
+        if (currentId === undefined || currentMessage === undefined) return;
+        const announcement =
+            currentActionLabel !== undefined
+                ? `${currentMessage}. ${currentActionLabel}`
+                : currentMessage;
+        AccessibilityInfo.announceForAccessibility(announcement);
         opacity.setValue(0);
         translateY.setValue(reduceMotion ? 0 : SLIDE_DISTANCE);
         const useNativeDriver = Platform.OS !== "web";
@@ -55,7 +58,14 @@ export const SnackbarHost = observer(function SnackbarHostComponent() {
             );
         }
         Animated.parallel(animations).start();
-    }, [currentId, currentMessage, reduceMotion, opacity, translateY]);
+    }, [
+        currentId,
+        currentMessage,
+        currentActionLabel,
+        reduceMotion,
+        opacity,
+        translateY,
+    ]);
 
     if (current === null) return null;
 
