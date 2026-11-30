@@ -50,10 +50,10 @@ cd ios && bundle exec pod install
 - i18next 26 + react-i18next + react-native-localize — EN and UK locales bundled as JSON resources; `resolveLanguage` resolves `LanguagePreference` → `AppLanguage`; typed keys via `src/i18n/i18next.d.ts` augmentation
 - Expo Modules SDK 58 — used only as a native module provider (no Expo CLI, no `expo start` or `expo run`; Metro and Babel remain the RN defaults); `expo-*` packages are added with the version range listed in `node_modules/expo/bundledNativeModules.json`
 - react-native-notify-kit 10 — maintained Notifee-compatible fork; used only via `src/notifications` (stores must not import it directly)
+- react-hook-form 7 + @hookform/resolvers — recipe wizard with zodResolver
 
 **Planned — do not add any of these until a task explicitly asks:**
 
-- React Hook Form
 - expo-speech-recognition (Expo used only as a module provider)
 
 Entry point: `index.js` → `App.tsx`. iOS bundle target: `Cookalong` (`ios/Cookalong/`). Android package: `com.operekhrest.cookalong`.
