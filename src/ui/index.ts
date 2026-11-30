@@ -47,3 +47,5 @@ export type { TimerKindPickerProps } from "./TimerKindPicker";
 export { TimerKindPicker } from "./TimerKindPicker";
 export type { SnackbarProps } from "./Snackbar";
 export { Snackbar } from "./Snackbar";
+export type { KeyboardDoneBarProps } from "./KeyboardDoneBar";
+export { KeyboardDoneBar } from "./KeyboardDoneBar";

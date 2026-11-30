@@ -1,25 +1,15 @@
 // outsource dependencies
 import { useTranslation } from "react-i18next";
 import type { Ref, ReactNode, ElementRef } from "react";
+import { View, Linking, TextInput, StyleSheet } from "react-native";
 import {
     Controller,
     useFormState,
     useController,
     useFormContext,
 } from "react-hook-form";
-import {
-    View,
-    Linking,
-    Keyboard,
-    Platform,
-    Pressable,
-    TextInput,
-    StyleSheet,
-    InputAccessoryView,
-} from "react-native";
 
 // local dependencies
-import { useTheme } from "../../theme";
 import { TAGS } from "../../domain/recipe";
 import { usePhotoPicker } from "./usePhotoPicker";
 import { photoFileUri } from "../../storage/photos";
@@ -27,7 +17,15 @@ import { isFormErrorKey } from "../../domain/recipeForm";
 import type { PhotoPickerNotice } from "./usePhotoPicker";
 import type { RecipeFormValues } from "../../domain/recipeForm";
 import { useAnnounceError } from "../../hooks/useAnnounceError";
-import { Chip, Text, Banner, Button, TextField, PhotoField } from "../../ui";
+import {
+    Chip,
+    Text,
+    Banner,
+    Button,
+    TextField,
+    PhotoField,
+    KeyboardDoneBar,
+} from "../../ui";
 
 type TextInputRef = Ref<ElementRef<typeof TextInput>>;
 
@@ -97,7 +95,6 @@ const BASICS_KBD_ID = "basics-kbd";
 
 export function BasicsStep() {
     const { t } = useTranslation();
-    const { colors } = useTheme();
     const { control } = useFormContext<RecipeFormValues>();
     const { errors } = useFormState<RecipeFormValues>({ control });
     const rawTagsError = errors.tags?.message;
@@ -201,28 +198,7 @@ export function BasicsStep() {
                     );
                 }}
             />
-            {Platform.OS === "ios" && (
-                <InputAccessoryView nativeID={BASICS_KBD_ID}>
-                    <View
-                        style={[
-                            styles.accessoryBar,
-                            {
-                                backgroundColor: colors.surface,
-                                borderTopColor: colors.border,
-                            },
-                        ]}
-                    >
-                        <Pressable
-                            onPress={() => Keyboard.dismiss()}
-                            style={styles.accessoryDone}
-                        >
-                            <Text variant="label" tone="primary">
-                                {t("cookingMode.done")}
-                            </Text>
-                        </Pressable>
-                    </View>
-                </InputAccessoryView>
-            )}
+            <KeyboardDoneBar nativeID={BASICS_KBD_ID} />
         </View>
     );
 }
@@ -237,16 +213,5 @@ const styles = StyleSheet.create({
         flexWrap: "wrap",
         gap: 8,
         marginTop: 6,
-    },
-    accessoryBar: {
-        flexDirection: "row",
-        justifyContent: "flex-end",
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderTopWidth: StyleSheet.hairlineWidth,
-    },
-    accessoryDone: {
-        paddingHorizontal: 8,
-        paddingVertical: 4,
     },
 });
