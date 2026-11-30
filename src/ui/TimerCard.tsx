@@ -45,11 +45,26 @@ export function TimerCard({
     const timerColor = colors.timer[kind];
     const timerIcon = TIMER_ICONS[kind];
 
-    const doneText = t("cookingMode.timer.done");
+    const statusKey =
+        status === "running"
+            ? "cookingMode.timer.running"
+            : status === "paused"
+              ? "cookingMode.timer.paused"
+              : "cookingMode.timer.done";
+    const statusText = t(statusKey);
+
+    const headerParts = [
+        statusText,
+        kindLabel !== title ? kindLabel : undefined,
+        title,
+        subtitle.length > 0 ? subtitle : undefined,
+        timeText,
+    ].filter((p): p is string => p !== undefined);
+
     const headerAriaLabel =
         onOpen !== undefined
-            ? `${t("timers.card.open")} ${title}`
-            : `${kindLabel}, ${title}, ${timeText}`;
+            ? `${t("timers.card.open")} ${headerParts.join(", ")}`
+            : headerParts.join(", ");
 
     const headerContent = (
         <>
@@ -74,7 +89,7 @@ export function TimerCard({
                             tone="textMuted"
                             style={styles.statusText}
                         >
-                            {doneText}
+                            {statusText}
                         </Text>
                     )}
                 </View>

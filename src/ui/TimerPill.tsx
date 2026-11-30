@@ -1,5 +1,6 @@
 // outsource dependencies
 import { useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { View, Platform, Animated, Pressable, StyleSheet } from "react-native";
 
 // local dependencies
@@ -42,6 +43,7 @@ export function TimerPill({
     onPress,
     kindLabel,
 }: TimerPillProps) {
+    const { t } = useTranslation();
     const { colors, scheme, shadows } = useTheme();
     const timerColor = colors.timer[kind];
     const ringOpacity = useRef(new Animated.Value(0)).current;
@@ -85,10 +87,13 @@ export function TimerPill({
         ? colors.surface
         : withAlpha(colors.surface, 0.85);
 
-    const ariaLabel =
-        expanded && label !== undefined
-            ? `${kindLabel}: ${timeText}, ${label}`
-            : `${kindLabel}: ${timeText}`;
+    const ariaLabel = [
+        `${kindLabel}: ${timeText}`,
+        expanded && label !== undefined ? label : undefined,
+        finished ? t("cookingMode.timer.done") : undefined,
+    ]
+        .filter((p): p is string => p !== undefined)
+        .join(", ");
 
     return (
         <View style={[styles.wrapper, { boxShadow: shadows.raised }]}>
