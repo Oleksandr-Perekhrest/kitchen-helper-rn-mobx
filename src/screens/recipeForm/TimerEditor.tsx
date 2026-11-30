@@ -3,21 +3,19 @@ import type { ElementRef } from "react";
 import type { TextInput } from "react-native";
 import { X, Check } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import { View, StyleSheet } from "react-native";
 import { Controller, useFormContext } from "react-hook-form";
-import {
-    View,
-    Keyboard,
-    Platform,
-    Pressable,
-    StyleSheet,
-    InputAccessoryView,
-} from "react-native";
 
 // local dependencies
-import { useTheme } from "../../theme";
 import type { TimerKind } from "../../theme";
 import type { RecipeFormValues } from "../../domain/recipeForm";
-import { Text, TextField, IconButton, TimerKindPicker } from "../../ui";
+import {
+    Text,
+    TextField,
+    IconButton,
+    TimerKindPicker,
+    KeyboardDoneBar,
+} from "../../ui";
 
 type Props = {
     stepIndex: number;
@@ -41,7 +39,6 @@ export function TimerEditor({
     onRemove,
 }: Props) {
     const { t } = useTranslation();
-    const { colors } = useTheme();
     const { control, setValue } = useFormContext<RecipeFormValues>();
 
     return (
@@ -107,28 +104,7 @@ export function TimerEditor({
                 </Text>
             )}
 
-            {Platform.OS === "ios" && (
-                <InputAccessoryView nativeID={TIMER_EDITOR_KBD_ID}>
-                    <View
-                        style={[
-                            styles.accessoryBar,
-                            {
-                                backgroundColor: colors.surface,
-                                borderTopColor: colors.border,
-                            },
-                        ]}
-                    >
-                        <Pressable
-                            onPress={() => Keyboard.dismiss()}
-                            style={styles.accessoryDone}
-                        >
-                            <Text variant="label" tone="primary">
-                                {t("cookingMode.done")}
-                            </Text>
-                        </Pressable>
-                    </View>
-                </InputAccessoryView>
-            )}
+            <KeyboardDoneBar nativeID={TIMER_EDITOR_KBD_ID} />
         </View>
     );
 }
@@ -142,15 +118,4 @@ const styles = StyleSheet.create({
     },
     timerMinField: { width: 80 },
     timerMinSpacer: { flex: 1 },
-    accessoryBar: {
-        flexDirection: "row",
-        justifyContent: "flex-end",
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderTopWidth: StyleSheet.hairlineWidth,
-    },
-    accessoryDone: {
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-    },
 });
