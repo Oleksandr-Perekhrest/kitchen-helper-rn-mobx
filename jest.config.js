@@ -1,5 +1,8 @@
 module.exports = {
     preset: "@react-native/jest-preset",
+    // Screen tests render the whole <App /> and drive it with userEvent; under
+    // parallel workers on a slower machine a single test can pass the default 5 s.
+    testTimeout: 20000,
     setupFilesAfterEnv: ["./jest.setup.ts"],
     // Transform ESM-only packages that use the react-native exports condition.
     transformIgnorePatterns: [
