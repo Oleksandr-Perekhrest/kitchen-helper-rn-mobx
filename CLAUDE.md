@@ -101,7 +101,7 @@ import type { ThemeColors } from "./tokens";
 import { radii, spacing, darkColors, lightColors } from "./tokens";
 ```
 
-After writing or editing files, run `pnpm exec eslint --fix <changed files>` and then `pnpm format` before the full check. Both perfectionist rules are autofixable. Do not read `eslint.config.mjs` to work out the order by hand.
+After writing or editing files, run `pnpm exec eslint --fix <changed files>` and then `pnpm exec prettier --write <changed files>` before the full check. Both perfectionist rules are autofixable. Do not read `eslint.config.mjs` to work out the order by hand.
 
 Within each group sort lines by length, shortest first. Side-effect imports go first in the local group. Named imports inside braces are also sorted by length.
 
@@ -110,6 +110,8 @@ Within each group sort lines by length, shortest first. Side-effect imports go f
 Never add `eslint-disable` comments or loosen types to silence an error — use the solution recommended by the library documentation, or stop and report.
 
 **Components:** function components and hooks only.
+
+`InputAccessoryView` (from `react-native`) is deprecated and is used only in `src/ui/KeyboardDoneBar.tsx`; do not use it anywhere else.
 
 **Notifications:**
 
@@ -122,6 +124,13 @@ Never add `eslint-disable` comments or loosen types to silence an error — use 
 - iOS has no ongoing countdown (needs Live Activities, in the backlog).
 
 **Accessibility props:** use the React Native ARIA props — `role`, `aria-label`, `aria-checked`, `aria-selected`, `aria-disabled`, `aria-busy`, `aria-expanded`, `aria-valuemin` / `aria-valuemax` / `aria-valuenow` / `aria-valuetext` — instead of the legacy `accessibilityRole`, `accessibilityState`, `accessibilityValue` and `accessibilityLabel`. They work on iOS and Android and react-native-web maps them 1:1 to the DOM, while the legacy props lose state on the web (e.g. no `aria-checked` on a switch). Check every story's Accessibility tab: 0 violations.
+
+Additional accessibility rules:
+
+- Use `aria-hidden` to hide decorative elements from screen readers — it is cross-platform. `importantForAccessibility="no-hide-descendants"` alone does nothing on iOS.
+- Visible field labels that duplicate the control's own aria-label must be `aria-hidden`; the interactive control carries the full label itself.
+- Group related text nodes into one accessible element rather than leaving them as separate leaves — reduces noise for screen-reader users.
+- Interactive elements need a minimum touch target of 44 × 44 pt; add `hitSlop` when the visual size is smaller.
 
 ## Testing
 
@@ -147,6 +156,15 @@ Never add `eslint-disable` comments or loosen types to silence an error — use 
 
 Do not write tests for anything outside the critical list unless the task explicitly asks.
 
+**E2E — Maestro:**
+
+- Selectors are accessibility labels or visible text, English only.
+- Ingredient rows are one accessible element reading "amount name" — match with a regex (e.g. `".*Tomatoes.*"`).
+- On Android, an adjustable control merges its label and current value into one string; use `"Label.*"` to match across all states.
+- Always run flows on a **release** build on the English E2E simulator or emulator — the debug LogBox banner can cover buttons; never add point-taps or artificial waits as a workaround.
+
+**`testTimeout`:** set to 20 s in `jest.config.js` because full-app screen tests render `<App />` under parallel workers and can exceed the 5 s default. Do not lower it and do not add `forceExit`.
+
 **Jest vs Metro divergence:** Jest resolves the CommonJS build of a package while Metro uses its ESM build. A green test run does not prove the app bundles. After adding a JS dependency that ships an ESM entry point, verify that `pnpm start` (Metro) bundles without errors before closing the task.
 
 ## CI
@@ -156,6 +174,7 @@ Workflows live in `.github/workflows/`.
 - **`checks`** job (`ci.yml`, 15 min) — `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`. Runs on `pull_request` and push to `main`.
 - **`storybook`** job (`ci.yml`, 15 min) — `pnpm build-storybook`. Verifies the static build on every PR and push to `main`.
 - **`android`** job (`ci.yml`, 45 min) — builds a release APK for `arm64-v8a` and `x86_64`. Signed with the template debug keystore (demo only, not for production). Uploaded as a GitHub Actions artifact named `cookalong-release-<short-sha>` with 14-day retention.
+- **`e2e-android`** job (`ci.yml`, 45 min) — runs after the Android build; installs the release APK on an API 35 emulator (Pixel 6 profile); the Pixel Launcher is disabled to prevent its ANR dialog from covering the app; required check. On failure, the artifact `e2e-results-cookalong-release-<short-sha>` contains screenshots, view hierarchies, and Maestro debug logs.
 - **`PR title`** job (`pr-title.yml`) — enforces Conventional Commits format on PR titles via `amannn/action-semantic-pull-request`.
 - **Vercel** (`vercel.json`) — static Storybook deployment; preview per PR, production from `main`.
 
@@ -163,6 +182,7 @@ Workflows live in `.github/workflows/`.
 
 - Stores depend on `KeyValueStorage` (from `src/storage/types.ts`), never on MMKV directly — this keeps stores testable with `createMemoryStorage`.
 - Do **not** commit, push, create branches, or run any git command that changes state — the user does all git operations.
+- When changing colours or design tokens, compute WCAG contrast ratios with a script (never estimate) and keep `__tests__/theme/contrast.test.ts` green.
 - Do not add dependencies the task does not ask for; if one seems necessary, stop and ask.
 - Use **pnpm** only; never npm or yarn.
 - Do not run `nvm use` — the shell already has the correct Node version.
@@ -171,6 +191,7 @@ Workflows live in `.github/workflows/`.
 - After adding a native dependency, running `cd ios && bundle exec pod install` is the user's job — say in the report that pods must be installed; `pnpm ios` does not always install new pods.
 - No hard-coded user-visible strings in `src/screens` or `src/navigation` — always use `t()` from `useTranslation()`. `src/ui` components receive text via props. Exception: `src/dev` files are developer-facing and may use English string literals directly.
 - Every new i18n key must be added to both `src/i18n/locales/en.json` and `src/i18n/locales/uk.json`.
+- Format only the files you changed: `pnpm exec eslint --fix <files>` then `pnpm exec prettier --write <files>`; never `pnpm format` (it rewrites every file in the repo).
 
 ## Storybook stories
 
