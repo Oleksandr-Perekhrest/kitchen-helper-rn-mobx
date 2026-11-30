@@ -42,26 +42,26 @@ https://github.com/user-attachments/assets/ba2b9022-4014-4411-a06a-063f922ba318
 
 ## Tech stack
 
-| Area          | Choice                                               | Version          | Why                                                                                                                  |
-| ------------- | ---------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Framework     | React Native (bare, New Architecture), TypeScript    | 0.88.1           | Native libraries integrated directly; the setup used in commercial RN work                                           |
-| Navigation    | React Navigation native stack                        | 7.5.1            | Standard, native transitions                                                                                         |
-| State         | MobX + mobx-react-lite                               | 7.1.4 / 5.1.1    | Observable stores, fine-grained re-renders                                                                           |
-| Storage       | react-native-mmkv                                    | 4.3.2            | Fast synchronous storage; photos are files in the app folder (react-native-file-access 4.0.4), only paths are stored |
-| Forms         | React Hook Form + zod                                | 7.91.0 / 4.6.7   | Wizard validation per step; the same zod schemas validate persisted data                                             |
-| Notifications | react-native-notify-kit                              | 10.10.0          | Maintained fork of Notifee (archived) with the same API                                                              |
-| Photos        | react-native-image-picker                            | 8.3.0            | Camera and gallery without a separate permissions library                                                            |
-| Keep-awake    | expo-keep-awake (Expo Modules only, no Expo CLI)     | ~58.0.4          | Screen stays on during cooking                                                                                       |
-| i18n          | i18next + react-native-localize                      | 26.7.1 / 3.7.2   |                                                                                                                      |
-| UI docs       | Storybook (web only, react-native-web) on Vercel     | 10.6.7           |                                                                                                                      |
-| Tests         | Jest + React Native Testing Library; Maestro for E2E | ^29.6.3 / 14.1.0 |                                                                                                                      |
+| Area          | Choice                                               | Version                                      | Why                                                                                                                                              |
+| ------------- | ---------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework     | React Native (bare, New Architecture), TypeScript    | 0.88.1                                       | Native libraries integrated directly; the setup used in commercial RN work                                                                       |
+| Navigation    | React Navigation native stack                        | 7.5.1                                        | Standard, native transitions                                                                                                                     |
+| State         | MobX + mobx-react-lite                               | 7.1.4 / 5.1.1                                | Observable stores, fine-grained re-renders                                                                                                       |
+| Storage       | react-native-mmkv                                    | 4.3.2                                        | Fast synchronous storage; photos are files in the app folder (react-native-file-access 4.0.4), only paths are stored                             |
+| Forms         | React Hook Form + zod                                | 7.91.0 / 4.6.7                               | Wizard validation per step; the same zod schemas validate persisted data                                                                         |
+| Notifications | react-native-notify-kit                              | 10.10.0                                      | Maintained fork of Notifee (archived) with the same API                                                                                          |
+| Photos        | react-native-image-picker                            | 8.3.0                                        | Camera and gallery without a separate permissions library                                                                                        |
+| Keep-awake    | expo-keep-awake (Expo Modules only, no Expo CLI)     | ~58.0.4                                      | Screen stays on during cooking                                                                                                                   |
+| i18n          | i18next + react-i18next + react-native-localize      | 26.7.1 / 17.1.11 / 3.7.2                     | System language by default with an in-app switch; typed translation keys; all four Ukrainian plural forms                                        |
+| UI docs       | Storybook (web only, react-native-web) on Vercel     | 10.6.7                                       | Components in isolation with a public link for reviewers; on-device Storybook was rejected (five native dependencies to duplicate the web build) |
+| Tests         | Jest + React Native Testing Library; Maestro for E2E | Jest 29.7.0, RNTL 14.1.0, Maestro CLI 2.10.0 | Behavior tests for critical modules only; Maestro drives the release build through the accessibility tree                                        |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
     Nav["React Navigation (native stack)"] --> Screens
-    Screens["RecipeListScreen · RecipeScreen · RecipeFormScreen\nCookingModeScreen · TimersScreen · SettingsScreen"] --> Stores
+    Screens["RecipeListScreen · RecipeScreen · RecipeFormScreen<br/>CookingModeScreen · TimersScreen · SettingsScreen"] --> Stores
 
     subgraph Stores["MobX stores"]
         SettingsStore
@@ -82,7 +82,7 @@ flowchart TD
     RecipesStore & DraftStore -->|"photoFile path"| Files["app file storage (react-native-file-access)"]
 ```
 
-Timer remaining time is computed as `endsAt − now` (`src/domain/timer.ts:53–57`), where `endsAt` is an absolute epoch-millisecond timestamp persisted in MMKV. No JS interval is held in domain state: `getRemainingMs` computes remaining time on demand from the current clock. This means timers survive app restarts (the endpoint timestamp is always accurate), and `react-native-notify-kit` schedules OS-level `TIMESTAMP` trigger notifications at `endsAt` (`src/notifications/notifyKitNotifier.ts:134`) that fire even when JS is not running.
+A running timer stores only an absolute `endsAt` timestamp; a paused one stores `remainingMs` instead (`src/domain/timer.ts`). Remaining time is always computed from the clock, never counted down by a JS interval, so a timer stays correct after the app is killed and restarted. The same `endsAt` is handed to react-native-notify-kit as a timestamp trigger, so the OS delivers the notification even when the app is not running.
 
 ## Key decisions
 
