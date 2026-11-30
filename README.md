@@ -124,7 +124,7 @@ Flows are written in English, so run them on a dedicated English-language simula
 xcrun simctl list runtimes
 
 # Create the simulator (replace the runtime identifier with one from the list above)
-UDID=$(xcrun simctl create "Cookalong E2E" "iPhone 16" "com.apple.CoreSimulator.SimRuntime.iOS-18-5")
+UDID=$(xcrun simctl create "Cookalong E2E" "iPhone 17 Pro" "com.apple.CoreSimulator.SimRuntime.iOS-26-5")
 
 # Boot, set English locale, and reboot so the locale takes effect
 xcrun simctl boot "$UDID"
@@ -156,7 +156,7 @@ Accessibility is covered at several levels: React Native ARIA props (`role`, `ar
 
 ## How it was built
 
-Built in stages from a written roadmap: design, scaffold, design system and Storybook, app shell, recipes, recipe editor, cooking mode, background timers, E2E and accessibility, release. Each stage ended with a merged PR and a tagged GitHub Release (v0.N.0).
+Built in stages from a written roadmap: design, scaffold, design system and Storybook, app shell, recipes, recipe editor, cooking mode, background timers, E2E and accessibility, release. The visual design was done first, before any code. From the scaffold on, each stage ended with merged PRs and a tagged GitHub Release (v0.2.0 to v1.0.0).
 
 GitHub Flow with squash merges. Conventional Commits; PR title format is enforced in CI by the `PR title` job (`.github/workflows/pr-title.yml`). lefthook runs ESLint and Prettier on staged files at pre-commit, and the full check suite (format, lint, typecheck, test) at pre-push. A ruleset on main requires the CI jobs `Checks`, `Storybook`, `Android`, `E2E Android`, and `PR title` to pass.
 
@@ -198,8 +198,8 @@ Requirements and commands are listed below.
 # Install JS dependencies
 pnpm install
 
-# Install iOS CocoaPods (first time or after adding a native dependency)
-cd ios && bundle exec pod install
+# Install CocoaPods via Bundler (first time), then the pods (first time or after adding a native dependency)
+cd ios && bundle install && bundle exec pod install
 
 # Start Metro dev server
 pnpm start
@@ -244,7 +244,7 @@ kitchen-helper-rn-mobx/
 │   ├── stores/        # MobX stores and persist helper
 │   ├── theme/         # Design tokens and ThemeProvider
 │   └── ui/            # Presentational components (no stores or navigation)
-└── stories/           # Storybook stories (mirrors src/)
+└── stories/           # Storybook stories (foundations and UI components)
 ```
 
 ## License
