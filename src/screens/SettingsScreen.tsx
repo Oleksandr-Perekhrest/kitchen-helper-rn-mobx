@@ -51,7 +51,6 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
                 paddingBottom: spacing[16] + insets.bottom,
             }}
         >
-            <Text variant="headline">{t("settings.title")}</Text>
             <View style={styles.section}>
                 <Text variant="label" aria-hidden={true}>
                     {t("settings.theme.label")}
@@ -74,26 +73,9 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
                     accessibilityLabel={t("settings.language.label")}
                 />
             </View>
+            {/* Voice assistant toggle returns together with voice control (planned after v1.0.0). */}
             <View style={styles.section}>
-                <View style={styles.voiceRow}>
-                    <Text variant="label" aria-hidden={true}>
-                        {t("settings.voice.label")}
-                    </Text>
-                    <Switch
-                        value={settings.voiceEnabled}
-                        onValueChange={(value) =>
-                            settings.setVoiceEnabled(value)
-                        }
-                        accessibilityLabel={t("settings.voice.label")}
-                        accessibilityHint={t("settings.voice.description")}
-                    />
-                </View>
-                <Text variant="caption" tone="textMuted">
-                    {t("settings.voice.description")}
-                </Text>
-            </View>
-            <View style={styles.section}>
-                <View style={styles.voiceRow}>
+                <View style={styles.switchRow}>
                     <Text variant="label" aria-hidden={true}>
                         {t("settings.timerSound.label")}
                     </Text>
@@ -126,7 +108,7 @@ export const SettingsScreen = observer(function SettingsScreenComponent(
 const styles = StyleSheet.create({
     scroll: { flex: 1 },
     section: { gap: 8, marginTop: 16 },
-    voiceRow: {
+    switchRow: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
